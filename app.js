@@ -464,3 +464,6 @@ function formatProbability(value) {
 updateTypeFields();
 setProject(sampleProject);
 showEmptyResults("Sample project loaded. Run the analysis to see the calculated result.");
+
+
+window.cloudWorkspace={read(){return structuredClone(state)},load(saved){validateProject(saved);setProject(saved);showEmptyResults('Project loaded. Run the analysis when ready.')}};
