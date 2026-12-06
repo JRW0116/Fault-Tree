@@ -179,9 +179,10 @@ function renderSelectors() {
   const gateNodes = state.nodes.filter((node) => node.type === "gate");
   const allNodes = state.nodes;
 
-  elements.parentId.innerHTML = gateNodes.map((node) => `<option value="${node.id}">${node.name}</option>`).join("");
-  elements.childId.innerHTML = allNodes.map((node) => `<option value="${node.id}">${node.name}</option>`).join("");
-  elements.topEventSelect.innerHTML = allNodes.map((node) => `<option value="${node.id}">${node.name}</option>`).join("");
+  const fillOptions = (select, nodes) => select.replaceChildren(...nodes.map(node => new Option(node.name, node.id)));
+  fillOptions(elements.parentId, gateNodes);
+  fillOptions(elements.childId, allNodes);
+  fillOptions(elements.topEventSelect, allNodes);
 
   if (state.topEventId) {
     elements.topEventSelect.value = state.topEventId;
@@ -233,6 +234,7 @@ function createChip(text) {
 }
 
 function render() {
+  window.dispatchEvent(new CustomEvent("worksheet-change"));
   renderSelectors();
   renderTree();
   elements.nodeCountLabel.textContent = `${state.nodes.length} node${state.nodes.length === 1 ? "" : "s"}`;
@@ -255,8 +257,8 @@ function analyzeTree() {
     elements.topProbability.textContent = formatProbability(probability);
     elements.cutSetCount.textContent = String(cutSets.length);
     elements.analysisNotes.classList.remove("empty-state");
-    elements.analysisNotes.innerHTML = [
-      `Top event <strong>${topNode.name}</strong> evaluates to <strong>${formatProbability(probability)}</strong>.`,
+    elements.analysisNotes.textContent = [
+      `Top event ${topNode.name} evaluates to ${formatProbability(probability)}.`,
       topNode.type === "event"
         ? "The selected top event is a basic event, so the analysis reflects its direct probability."
         : `The tree combines child events through ${topNode.gateType} logic and assumes independent basic event probabilities.`,
@@ -464,3 +466,6 @@ function formatProbability(value) {
 updateTypeFields();
 setProject(sampleProject);
 showEmptyResults("Sample project loaded. Run the analysis to see the calculated result.");
+
+
+window.cloudWorkspace={read(){return structuredClone(state)},load(saved){validateProject(saved);setProject(saved);showEmptyResults('Project loaded. Run the analysis when ready.')}};
